@@ -4,399 +4,708 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101713">
-<title>DEAD CITY: AFTERMATH</title>
+<title>DEAD CITY 3D — AFTERMATH</title>
 <style>
+:root{--cyan:#8eeaff;--panel:#07131de8;--line:#7bb9c866}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101713;color:#e5e8df;font-family:system-ui,sans-serif;touch-action:none}
-#game{display:block;width:100vw;height:100dvh;background:#18211c}
-#hud{position:fixed;left:8px;right:8px;top:8px;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none;z-index:2}
-.stat{background:#101713e8;border:1px solid #647568;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:800}
-#message{position:fixed;left:50%;top:75px;transform:translateX(-50%);background:#101713ed;border:1px solid #a9b69d;border-radius:8px;padding:8px 12px;font-size:13px;max-width:90vw;text-align:center;opacity:0;pointer-events:none;z-index:3}
-#controls{position:fixed;inset:auto 0 10px 0;display:flex;justify-content:space-between;align-items:end;padding:0 10px;gap:8px;pointer-events:none;z-index:5}
-.pad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:3px;pointer-events:auto}
-.actions{display:grid;grid-template-columns:repeat(2,58px);gap:5px;pointer-events:auto;max-height:43vh;overflow:auto;padding:3px}
-button{border:1px solid #879887;background:#17221ddd;color:#f3f5ec;border-radius:10px;font-weight:900;font-size:11px;box-shadow:0 3px 0 #080d0a;touch-action:none}
-.pad button{font-size:20px;min-width:46px;min-height:46px}
-.pad .empty{visibility:hidden}
-button.pressed{background:#718b63;transform:translateY(2px)}
-.actions button{height:41px}
-#overlay{position:fixed;z-index:10;inset:0;background:#080d0bee;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;overflow:auto}
-.panel{max-width:560px;width:100%;background:#17231c;border:1px solid #82917e;border-radius:16px;padding:22px;box-shadow:0 18px 60px #000}
-h1{font-size:clamp(30px,8vw,55px);line-height:.95;margin:0 0 12px;color:#d4dfc8;letter-spacing:2px}
-.panel p{color:#c2cdbd;line-height:1.5}
-.panel button{padding:13px 22px;font-size:15px;background:#526b4d}
-.small{font-size:12px;color:#9eaa9a}
-#map{position:fixed;right:9px;top:83px;width:112px;height:84px;background:#111b17;border:1px solid #91a18a;border-radius:6px;z-index:2;opacity:.9}
-#inventoryPanel{position:fixed;z-index:8;inset:12% 8%;background:#101a15f5;border:1px solid #91a18a;border-radius:14px;padding:18px;display:none;overflow:auto}
-#inventoryPanel h2{margin-top:0;color:#cbd9bd}
-.invrow{padding:10px;border-bottom:1px solid #48564a;display:flex;justify-content:space-between}
-#closeInv{padding:10px 18px;margin-top:14px}
-@media(min-width:850px){#controls{max-width:900px;margin:auto;left:50%;transform:translateX(-50%)}}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080e13;color:#effaff;font-family:Arial,system-ui,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 5px #000}
+#top{position:absolute;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;gap:7px;align-items:flex-start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;backdrop-filter:blur(8px);font-size:11px;min-width:92px}
+.brand{font-size:15px;font-weight:1000;letter-spacing:1.6px;color:#d5f6ff}
+.muted{color:#a7bbc4}
+.bar{height:7px;width:clamp(75px,22vw,125px);background:#29343a;border-radius:9px;overflow:hidden;margin:4px 0 7px}
+.fill{height:100%;width:100%;background:#51d58a;transition:width .12s}
+.health{background:#f04f55}
+.stamina{background:#e5bd52}
+.ammoNum{font-size:17px;font-weight:900;color:#fff}
+.small{font-size:9px;letter-spacing:1px;color:#a9c4ce}
+#crosshair{position:absolute;left:50%;top:48%;width:24px;height:24px;transform:translate(-50%,-50%);border:1px solid #eaffff;border-radius:50%;box-shadow:0 0 8px #000,0 0 8px #a5f3ff88}
+#crosshair:before,#crosshair:after{content:'';position:absolute;background:#eaffff;box-shadow:0 0 5px #8eeaff}
+#crosshair:before{width:1px;height:34px;left:11px;top:-6px}
+#crosshair:after{height:1px;width:34px;top:11px;left:-6px}
+#crosshair.hit{border-color:#ff6b62}
+#crosshair.hit:before,#crosshair.hit:after{background:#ff6b62}
+#hint{position:absolute;top:91px;left:50%;transform:translateX(-50%);font-size:10px;background:#061019c9;padding:6px 10px;border:1px solid #8eeaff33;border-radius:8px;white-space:nowrap;color:#d5edf5}
+#toast{position:absolute;top:126px;left:50%;transform:translateX(-50%);font-weight:900;color:#ffe3a6;background:#07111bd9;padding:6px 10px;border-radius:7px;font-size:12px;white-space:nowrap}
+#message{position:absolute;bottom:172px;left:50%;transform:translateX(-50%);background:#07111bd9;padding:7px 11px;border:1px solid #ffffff22;border-radius:8px;font-size:11px;white-space:nowrap;color:#d7e9ef}
+#controls{position:fixed;inset:0;pointer-events:none}
+.stick{position:absolute;bottom:22px;left:17px;width:136px;height:136px;border-radius:50%;background:#d9f3ff1b;border:2px solid #c9efff70;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 25px #0008}
+.stick:after{content:'';position:absolute;inset:35px;border:1px solid #d8f5ff55;border-radius:50%}
+#nub{position:absolute;width:52px;height:52px;border-radius:50%;background:#c7edff70;border:2px solid #dff7ff;left:40px;top:40px;pointer-events:none;box-shadow:0 0 14px #73d9ff66}
+#lookZone{position:absolute;right:0;top:18%;width:58%;height:65%;pointer-events:auto;touch-action:none}
+#buttons{position:absolute;right:12px;bottom:20px;display:grid;grid-template-columns:67px 67px;gap:7px;pointer-events:auto}
+button{border:1px solid #bceaff88;background:#071725e8;color:#f2fbff;border-radius:12px;font-weight:900;font-size:10px;min-height:52px;touch-action:none;box-shadow:0 3px 12px #0009}
+button:active{background:#15506b;transform:scale(.97)}
+#fire{grid-column:2;background:#982326ed;border-color:#ff9696;font-size:14px;min-height:62px}
+#reload{grid-column:1}
+#sprint{grid-column:2}
+#use{grid-column:1}
+#crouch{grid-column:1}
+#map{position:absolute;right:10px;top:120px;width:105px;height:105px;border:1px solid #8eeaff66;border-radius:8px;background:#07131dcc;opacity:.88}
+#map canvas{width:100%;height:100%}
+#start,#dead{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;background:linear-gradient(#06101bdc,#03080df5),radial-gradient(circle at center,#284451,#05090e)}
+#start .card{max-width:490px}
+#start h1{font-size:clamp(36px,10vw,66px);line-height:.88;margin:0 0 15px;color:#e1f8ff;text-shadow:0 0 25px #5db4d8;letter-spacing:2px}
+#start p{color:#b7c8d0;line-height:1.55;font-size:13px}
+#start button,#dead button{padding:15px 26px;font-size:15px;background:#12617b;margin-top:10px}
+#dead{display:none;background:#03070def}
+#dead h1{color:#ff6262;font-size:44px}
+#dead button{background:#7e2225}
+#damage{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 48%,#c6000038);opacity:0;z-index:3}
+#inventory{display:none;position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);background:#07131df2;border:1px solid #8eeaff77;border-radius:14px;padding:17px;box-shadow:0 12px 50px #000}
+#inventory h2{margin:0 0 10px;color:#bceeff}
+#inventory p{font-size:12px;color:#c5d5dc;line-height:1.5}
+#inventory button{width:100%;margin-top:7px}
+@media(min-width:800px){
+#moveStick{width:150px;height:150px;left:25px;bottom:25px}
+#buttons{right:25px;bottom:25px;grid-template-columns:80px 80px}
+button{font-size:12px}
+#map{width:135px;height:135px;top:140px}
+}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
+<div id="game"></div>
+<div id="damage"></div>
 <div id="hud">
-<div class="stat" id="health">♥ 100</div>
-<div class="stat" id="ammo">PISTOL 12/48</div>
-<div class="stat" id="day">DAY 1</div>
-<div class="stat" id="kills">KILLS 0</div>
-<div class="stat" id="inventory">FOOD 2 · MED 2</div>
-<div class="stat" id="location">CITY STREETS</div>
+<div id="top">
+<div class="panel">
+<div class="brand">DEAD CITY <span style="color:#f36a63">3D</span></div>
+<div class="muted">AFTERMATH · DAY <b id="day">01</b></div>
+<div id="time">08:00 AM</div>
 </div>
-<canvas id="map" width="224" height="168"></canvas>
-<div id="message"></div>
-<div id="inventoryPanel">
-<h2>SURVIVOR INVENTORY</h2>
-<div id="inventoryContents"></div>
-<button id="closeInv">CLOSE BAG</button>
+<div class="panel">
+<div class="small">VITAL SIGNS</div>
+HEALTH<div class="bar"><div class="fill health" id="healthFill"></div></div>
+STAMINA<div class="bar"><div class="fill stamina" id="staminaFill"></div></div>
+<span class="muted">INFECTION: </span><b id="infection">0%</b>
+</div>
+<div class="panel" style="text-align:right">
+<div class="small" id="weaponName">SIDEARM / 9MM</div>
+<div class="ammoNum"><span id="ammo">12</span> <span class="muted">/</span> <span id="reserve">60</span></div>
+<div class="muted">KILLS <b id="kills">0</b> · WAVE <b id="wave">1</b></div>
+</div>
+</div>
+<div id="crosshair"></div>
+<div id="hint">LEFT THUMB: MOVE · DRAG RIGHT: AIM · TAP FIRE</div>
+<div id="toast"></div>
+<div id="message">Find supplies. Keep moving.</div>
+<div id="map"><canvas id="mapCanvas" width="180" height="180"></canvas></div>
 </div>
 <div id="controls">
-<div class="pad">
-<button class="empty"></button><button data-key="up">▲</button><button class="empty"></button>
-<button data-key="left">◀</button><button data-key="down">▼</button><button data-key="right">▶</button>
-</div>
-<div class="actions">
-<button data-action="fire">FIRE</button>
-<button data-action="melee">MELEE</button>
-<button data-action="reload">RELOAD</button>
-<button data-action="interact">INTERACT</button>
-<button data-action="loot">LOOT</button>
-<button data-action="heal">HEAL</button>
-<button data-action="eat">EAT</button>
-<button data-action="sprint">SPRINT</button>
-<button data-action="bag">BAG</button>
-<button data-action="sound">SOUND</button>
+<div id="moveStick" class="stick"><div id="nub"></div></div>
+<div id="lookZone"></div>
+<div id="buttons">
+<button id="reload">RELOAD</button>
+<button id="sprint">SPRINT</button>
+<button id="use">USE / ENTER</button>
+<button id="crouch">CROUCH</button>
+<button id="fire">FIRE</button>
 </div>
 </div>
-<div id="overlay">
-<div class="panel">
-<h1>DEAD CITY</h1>
-<h2 style="margin:0;color:#9cac91;letter-spacing:4px">AFTERMATH</h2>
-<p>The world has fallen. Search abandoned buildings, explore ruined rooms, collect weapons, steal vehicles, and survive the infected.</p>
-<p><b>Mobile:</b> Hold the direction buttons to move. Use INTERACT near doors and vehicles. LOOT searches nearby supplies.</p>
-<p><b>Computer:</b> WASD / arrows to move, Space to fire, E interact, G loot, R reload, H heal, I inventory.</p>
-<button id="start">ENTER THE CITY</button>
-<p class="small">Survive. Scavenge. Don't get bitten.</p>
+<div id="inventory">
+<h2>FIELD PACK</h2>
+<p id="inventoryText"></p>
+<button id="eat">USE MEDKIT</button>
+<button id="closeBag">CLOSE</button>
+</div>
+<div id="start">
+<div class="card">
+<h1>DEAD CITY<br>AFTERMATH</h1>
+<p><b>OPEN-WORLD 3D SURVIVAL</b><br>Explore a ruined city district. Search abandoned vehicles and supply crates. Fight different infected, scavenge ammunition, use vehicles, and survive the changing day/night cycle.<br><br><b>PHONE:</b> left joystick moves · drag right side to aim camera and crosshair · FIRE shoots exactly where the crosshair points.<br><b>COMPUTER:</b> WASD move · mouse aim · click shoot · Shift sprint · E use · R reload · C crouch · I inventory.</p>
+<button id="startBtn">ENTER THE CITY</button>
+<p class="small">SURVIVE THE OUTBREAK · NO SAFE STREETS</p>
 </div>
 </div>
+<div id="dead">
+<div>
+<h1>YOU DIED</h1>
+<p id="deathStats"></p>
+<button id="again">RESTART SURVIVAL</button>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-(()=>{
-'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const map=document.getElementById('map'),mctx=map.getContext('2d');
-let W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2);
-function resize(){W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}
-addEventListener('resize',resize);resize();
-const TILE=48,MAPW=64,MAPH=48;
-const world={buildings:[],cars:[],zombies:[],loot:[],deco:[]};
-const player={x:15*TILE,y:10*TILE,hp:100,hunger:100,ammo:12,reserve:48,weapon:'PISTOL',food:2,med:2,kills:0,days:1,face:0,walk:0,inCar:null,inside:null,speed:155};
-let running=false,dead=false,last=0,elapsed=0,dayTimer=0,msgTimer=0,soundOn=true,audioCtx=null,shake=0,soundRadius=0;
-let keys={},touch={},heldPointers=new Map(),shots=[],particles=[],weather=[];
-let camera={x:0,y:0};
-const rand=(a,b)=>a+Math.random()*(b-a);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
-function line(x,y,xx,yy,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke()}
-function txt(t,x,y,size=12,c='#eee',align='left'){ctx.font=`bold ${size}px system-ui`;ctx.fillStyle=c;ctx.textAlign=align;ctx.fillText(t,x,y)}
-function toast(t){let e=document.getElementById('message');e.textContent=t;e.style.opacity=1;msgTimer=2.3}
-function audio(){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}catch(e){}}
-function tone(f,d,type='sine',v=.035,slide=0){if(!soundOn||!audioCtx)return;try{let o=audioCtx.createOscillator(),g=audioCtx.createGain(),n=audioCtx.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(n+d)}catch(e){}}
-function noise(d=.12,v=.04){if(!soundOn||!audioCtx)return;try{let n=Math.floor(audioCtx.sampleRate*d),b=audioCtx.createBuffer(1,n,audioCtx.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);let s=audioCtx.createBufferSource(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();s.buffer=b;f.type='lowpass';f.frequency.value=1200;g.gain.value=v;s.connect(f);f.connect(g);g.connect(audioCtx.destination);s.start()}catch(e){}}
-function sfx(n){if(!soundOn||!audioCtx)return;switch(n){case'gun':noise(.2,.1);tone(100,.16,'sawtooth',.06,-55);break;case'melee':noise(.1,.04);break;case'reload':tone(500,.05,'square',.02,-150);setTimeout(()=>tone(300,.07,'square',.02),100);break;case'pickup':tone(600,.1,'sine',.04,250);break;case'hit':tone(85,.2,'sawtooth',.05,-30);break;case'door':noise(.16,.04);tone(140,.15,'triangle',.03,-30);break;case'zombie':tone(110,.5,'sawtooth',.018,-50);break;case'engine':tone(65,.4,'sawtooth',.04,30);break}}
-function building(x,y,w,h,type){
- world.buildings.push({x:x*TILE,y:y*TILE,w:w*TILE,h:h*TILE,type,door:{x:(x+w/2)*TILE,y:(y+h)*TILE},searched:false,rooms:[],inside:false});
+(()=>{'use strict';
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a),choose=a=>a[Math.floor(Math.random()*a.length)];
+let scene,camera,renderer,clock,player,weaponGroup,world=[],zombies=[],loot=[],cars=[],colliders=[],particles=[],tracers=[],started=false,dead=false,carMode=false,vehicle=null;
+let yaw=0,pitch=-.04,move={x:0,y:0},keys={},sprintHeld=false,crouched=false,health=100,stamina=100,ammo=15,reserve=75,kills=0,dayTime=8,day=1,wave=1,infection=0,fireCD=0,reloadTimer=0,invuln=0,toastTimer=0,damageFlash=0,lootCount=0;
+const mats={};
+function mat(color,rough=.88,metal=0,extra={}){let k=color+'-'+rough+'-'+metal;if(!mats[k])mats[k]=new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra});return mats[k];}
+function mesh(geo,m,parent=scene){let o=new THREE.Mesh(geo,m);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+function cube(w,h,d,m,x,y,z,parent=scene){let o=mesh(new THREE.BoxGeometry(w,h,d),m,parent);o.position.set(x,y,z);return o;}
+function group(parent=scene){let g=new THREE.Group();parent.add(g);return g;}
+function addCollider(x,z,w,d,type='solid',obj=null){colliders.push({x,z,w,d,type,obj});}
+function lamp(x,z){let g=group();cube(.12,4.6,.12,mat(0x252b2c),x,2.3,z,g);cube(.75,.15,.35,mat(0x303b3d),x,4.55,z,g);let light=new THREE.PointLight(0xffd69a,0,12,2);light.position.set(x,4.35,z);scene.add(light);world.push({light,nightOnly:true});}
+function makeBuilding(x,z,w,d,h,seed){
+let g=group(),wall=mat(choose([0x716a60,0x5c6467,0x756052,0x4d585b,0x77756b])),trim=mat(0x343b3d),glass=mat(0x263e49,.24,.55,{emissive:0x08151b}),lit=mat(0x7b806d,.5,.1,{emissive:0x302b17});
+cube(w,h,d,wall,x,h/2,z,g);
+cube(w+.45,.35,d+.45,trim,x,h+.16,z,g);
+cube(w+.2,.18,d+.2,mat(0x252b2d),x,h+.38,z,g);
+for(let floor=1;floor<h-1;floor+=2.8){
+for(let xx=-w/2+1.25;xx<w/2-.7;xx+=2.5){
+for(let side of [-1,1]){
+let pane=cube(1.05,1.35,.08,Math.random()<.12?lit:glass,x+xx,floor+1,z+side*(d/2+.055),g);
+cube(1.18,.09,.13,trim,x+xx,floor+1.68,z+side*(d/2+.08),g);
+cube(.08,1.45,.13,trim,x+xx-.58,floor+1,z+side*(d/2+.08),g);
+cube(.08,1.45,.13,trim,x+xx+.58,floor+1,z+side*(d/2+.08),g);
+if(Math.random()<.22)pane.rotation.z=rand(-.3,.3);
 }
-function blocked(x,y,r=9,ignoreBuilding=false){
- if(x<10||y<10||x>MAPW*TILE-10||y>MAPH*TILE-10)return true;
- if(!ignoreBuilding&&world.buildings.some(b=>x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h))return true;
- if(world.cars.some(c=>!c.wreck&&x+r>c.x&&x-r<c.x+c.w&&y+r>c.y&&y-r<c.y+c.h))return true;
- return false;
 }
-function freeSpot(){let x,y,n=0;do{x=rand(2,MAPW-2)*TILE;y=rand(2,MAPH-2)*TILE;n++}while(blocked(x,y,12)&&n<150);return{x,y}}
-function makeZombie(x,y){let type=pick(['walker','walker','walker','runner','crawler','brute']);return{x,y,type,hp:type==='brute'?90:type==='runner'?35:55,speed:type==='runner'?85:type==='crawler'?25:type==='brute'?22:38,attack:0,anim:rand(0,6),dead:false}}
-function generate(){
- const types=['APARTMENTS','PHARMACY','MARKET','DINER','HARDWARE','MOTEL','WAREHOUSE','POLICE'];
- for(let by=2;by<MAPH-7;by+=12)for(let bx=2;bx<MAPW-8;bx+=16)building(bx,by,Math.floor(rand(7,12)),Math.floor(rand(6,9)),pick(types));
- building(3,5,5,4,'SAFEHOUSE');
- for(let i=0;i<55;i++){let p=freeSpot();world.cars.push({x:p.x,y:p.y,w:66,h:34,hp:100,fuel:rand(15,100),wreck:Math.random()<.2,color:pick(['#45545a','#7b4d3d','#59634b','#8b8980','#343a40']),angle:Math.random()<.5?0:Math.PI/2})}
- for(let i=0;i<90;i++){let p=freeSpot();world.zombies.push(makeZombie(p.x,p.y))}
- for(let i=0;i<110;i++){let p=freeSpot();world.loot.push({x:p.x,y:p.y,type:pick(['AMMO','FOOD','MED','FUEL','SHOTGUN','RIFLE','SCRAP'])})}
- for(let i=0;i<450;i++)world.deco.push({x:rand(0,MAPW*TILE),y:rand(0,MAPH*TILE),type:pick(['grass','rubble','blood','paper'])});
- for(let i=0;i<90;i++)weather.push({x:rand(0,W),y:rand(0,H),v:rand(260,500),len:rand(5,12)});
+for(let zz=-d/2+1.4;zz<d/2-.6;zz+=2.7){
+for(let side of [-1,1]){
+cube(.08,1.35,1.05,glass,x+side*(w/2+.05),floor+1,z+zz,g);
+cube(.13,.08,1.18,trim,x+side*(w/2+.08),floor+1.68,z+zz,g);
 }
-generate();
-world.zombies=world.zombies.filter(z=>Math.hypot(z.x-player.x,z.y-player.y)>250);
-world.cars=world.cars.filter(c=>Math.hypot(c.x-player.x,c.y-player.y)>100);
-function drawGround(){
- rect(0,0,W,H,'#303b31');
- for(let y=0;y<MAPH*TILE;y+=TILE)for(let x=0;x<MAPW*TILE;x+=TILE){
-  let road=Math.floor(x/TILE)%16===0||Math.floor(y/TILE)%12===0;
-  rect(x-camera.x,y-camera.y,TILE,TILE,road?'#34393a':((x/TILE+y/TILE)%2?'#354237':'#39483a'));
-  if(road)line(x-camera.x+5,y-camera.y+24,x-camera.x+43,y-camera.y+24,'#77745e',2);
- }
- for(let d of world.deco){let x=d.x-camera.x,y=d.y-camera.y;if(x<-8||y<-8||x>W+8||y>H+8)continue;
-  if(d.type==='grass')rect(x,y,3,5,'#65774b');
-  if(d.type==='rubble'){rect(x,y,5,3,'#77766c');rect(x+3,y+2,4,3,'#5c625b')}
-  if(d.type==='blood')rect(x,y,6,3,'#713b32');
-  if(d.type==='paper')rect(x,y,5,4,'#b7b29a');
- }
 }
-function drawBuilding(b){
- let x=b.x-camera.x,y=b.y-camera.y,w=b.w,h=b.h;
- if(x+w<0||y+h<0||x>W||y>H)return;
- rect(x+8,y+9,w,h,'#151b17');rect(x,y,w,h,'#77766a');
- rect(x+5,y+5,w-10,h-10,b.type==='SAFEHOUSE'?'#625b4b':'#514f49');
- rect(x+9,y+9,w-18,h-18,'#656159');
- for(let wx=x+15;wx<x+w-25;wx+=42){
-  rect(wx,y+3,24,16,'#242f34');rect(wx+3,y+6,18,10,'#53676a');
-  line(wx+12,y+5,wx+12,y+16,'#b2a98c',2);
-  line(wx+3,y+11,wx+21,y+11,'#b2a98c',2);
-  rect(wx,y+h-19,24,14,'#222c30');rect(wx+3,y+h-16,18,8,'#3e5557');
- }
- rect(x+w/2-9,y+h-23,18,23,'#34261d');rect(x+w/2-6,y+h-20,12,17,'#65452e');
- rect(x+w-25,y+h-30,15,8,'#47463f');
- for(let i=0;i<5;i++)rect(x+15+i*20,y+h-13,5,3,'#777064');
- txt(b.type,x+10,y+25,9,'#e1d3b2');
- if(b.type==='SAFEHOUSE'){rect(x+12,y-15,105,14,'#152318');txt('SAFEHOUSE',x+17,y-4,10,'#a8d38e')}
 }
-function drawCar(c){
- let x=c.x-camera.x,y=c.y-camera.y;
- ctx.save();ctx.translate(x+c.w/2,y+c.h/2);ctx.rotate(c.angle);
- rect(-c.w/2+3,-c.h/2+5,c.w,c.h,'#171b18');
- rect(-c.w/2,-c.h/2,c.w,c.h,c.wreck?'#3a3530':c.color);
- rect(-c.w/2+18,-c.h/2+4,c.w-36,c.h-8,'#24343a');
- rect(-c.w/2+22,-c.h/2+7,(c.w-44)/2-2,c.h-14,'#597176');
- rect(3,-c.h/2+7,(c.w-44)/2-2,c.h-14,'#53696d');
- for(let xx of [-c.w/2+12,c.w/2-12]){rect(xx-5,-c.h/2-3,10,7,'#111');rect(xx-5,c.h/2-4,10,7,'#111')}
- rect(-c.w/2-2,-c.h/2+5,4,7,'#e4d7a0');rect(c.w/2-2,-c.h/2+5,4,7,'#e4d7a0');
- if(c.wreck){line(-20,-10,20,10,'#211d19',3);line(-17,9,18,-8,'#211d19',2)}
- ctx.restore();
+let front=z+d/2+.07;
+cube(1.45,2.5,.12,mat(0x242d30,.4,.25),x,.0,front,g);
+cube(1.7,.18,.5,mat(0x4b4540),x,.12,front+.22,g);
+cube(w*.48,.35,.55,mat(0x303a3d),x,h*.72,front+.3,g);
+let sign=cube(Math.min(w*.55,4),.42,.12,mat(choose([0x354e52,0x51413b,0x3d4a3e])),x,h*.72+.25,front+.58,g);
+sign.userData.sign=true;
+for(let i=0;i<2;i++){
+cube(1.1,.8,.8,mat(0x454d4e),x+rand(-w*.3,w*.3),h+.7,z+rand(-d*.3,d*.3),g);
+cube(.12,1.8,.12,trim,x-w/2-.12,1,z-d/2+.5,g);
 }
-function drawHuman(p){
- let x=p.x-camera.x,y=p.y-camera.y;p.walk+=.08;
- ctx.save();ctx.translate(x,y);
- ctx.fillStyle='#121713';ctx.beginPath();ctx.ellipse(0,12,17,7,0,0,Math.PI*2);ctx.fill();
- let step=Math.sin(p.walk)*3;
- rect(-9,4+step,7,13,'#343b37');rect(2,4-step,7,13,'#343b37');
- rect(-11,15+step,10,5,'#191c1a');rect(1,15-step,11,5,'#191c1a');
- rect(-11,-9,22,17,'#45574a');rect(-8,-7,16,12,'#68725a');
- rect(-15,-8,6,13,'#554633');rect(-14,-5,4,6,'#88704a');
- rect(-15,-7,5,13,'#45574a');rect(10,-7,5,13,'#45574a');
- rect(-15,4,5,4,'#c28f6a');rect(10,4,5,4,'#c28f6a');
- rect(-7,-25,14,13,'#c99470');rect(-8,-27,16,6,'#302820');
- rect(-4,-20,2,2,'#25211e');rect(3,-20,2,2,'#25211e');
- rect(11,-5,15,3,'#24292a');rect(23,-6,5,2,'#8b9690');
- ctx.restore();
+if(Math.random()<.6)cube(w*.3,.7,.5,mat(0x555d5b),x,h+.8,z,g);
+for(let i=0;i<3;i++){
+let board=cube(rand(.45,.9),.12,.06,mat(0x5b493b),x+rand(-w*.35,w*.35),rand(.8,2),front+.11,g);
+board.rotation.z=rand(-.2,.2);
 }
-function drawZombie(z){
- let x=z.x-camera.x,y=z.y-camera.y;ctx.save();ctx.translate(x,y);
- let bob=Math.sin(z.anim)*1.5;
- ctx.fillStyle='#111713';ctx.beginPath();ctx.ellipse(0,12,15,6,0,0,Math.PI*2);ctx.fill();
- if(z.type==='crawler'){
-  rect(-14,0,28,9,'#4c5544');rect(-10,-7,12,10,'#69785b');rect(5,-4,13,5,'#59634d');
-  rect(10,-6,3,3,'#a43b32');
- }else{
-  rect(-9,1+bob,7,14,'#353d32');rect(2,1-bob,7,14,'#414332');
-  rect(-12,-12,24,17,z.type==='brute'?'#51463b':'#4d5943');
-  rect(-9,-10,18,12,'#6d7557');
-  rect(-15,-11,5,15,'#67735a');rect(10,-12,5,16,'#67735a');
-  rect(-8,-29,16,13,'#78836a');rect(-8,-31,16,5,'#3a3028');
-  rect(-5,-24,3,3,'#a42d27');rect(3,-24,3,3,'#a42d27');
-  rect(-3,-17,8,2,'#4a2823');rect(0,-15,4,2,'#b4b49a');
-  rect(-9,-5,4,3,'#8b3430');
-  if(z.type==='brute')rect(-15,-13,30,10,'#5b493b');
- }
- ctx.restore();
+addCollider(x,z,w+.7,d+.7,'building',g);
+world.push(g);
 }
-function drawLoot(l){let x=l.x-camera.x,y=l.y-camera.y;rect(x-7,y-6,14,12,'#202720');rect(x-5,y-4,10,8,l.type==='MED'?'#e9e6d4':l.type==='AMMO'?'#d6b45e':l.type==='FOOD'?'#8bc56a':'#c98c4c');txt(l.type[0],x,y+3,9,'#172019','center')}
-function interiorDraw(b){
- let x=b.x-camera.x,y=b.y-camera.y;
- rect(x,y,b.w,b.h,'#292b25');rect(x+9,y+9,b.w-18,b.h-18,'#857b64');
- for(let xx=x+12;xx<x+b.w-12;xx+=50)line(xx,y+10,xx,y+b.h-10,'#645d4d',2);
- for(let yy=y+15;yy<y+b.h-15;yy+=55)line(x+10,yy,x+b.w-10,yy,'#6a6252',2);
- txt(b.type+' — INTERIOR',x+18,y+27,13,'#e6d7b5');
- // Beds, tables, shelves and cabinets.
- rect(x+35,y+55,75,43,'#49382c');rect(x+39,y+59,67,33,'#b0a18a');rect(x+42,y+62,25,15,'#d0c7b2');
- rect(x+140,y+55,85,45,'#5a4733');rect(x+145,y+60,75,35,'#817052');
- rect(x+30,y+145,65,32,'#493d2e');rect(x+35,y+150,55,22,'#9b8c70');
- rect(x+b.w-95,y+b.h-75,65,35,'#57432f');rect(x+b.w-90,y+b.h-70,55,25,'#817052');
- for(let i=0;i<6;i++){rect(x+130+i*11,y+125,8,19,pick(['#876d48','#8d795c','#5c6b51']))}
- rect(x+b.w/2-20,y+b.h-12,40,12,'#4b3928');
- txt('EXIT',x+b.w/2,y+b.h-17,10,'#d9d2b7','center');
+function makeTree(x,z){
+let g=group();
+cube(.38,2,.38,mat(0x493b2c),x,1,z,g);
+for(let i=0;i<4;i++){
+let crown=mesh(new THREE.IcosahedronGeometry(rand(1.1,1.8),1),mat(choose([0x34483b,0x46543e,0x3d4a3b])),g);
+crown.position.set(x+rand(-.5,.5),2.2+i*.45,z+rand(-.5,.5));
+}
+addCollider(x,z,1.2,1.2,'tree',g);
+}
+function makeStreet(){
+cube(220,.55,220,mat(0x424846),0,-.38,0);
+let road=mat(0x242a2d),line=mat(0xb5a77d),curb=mat(0x85847a);
+for(let i=-4;i<=4;i++){
+cube(8,.05,220,road,i*24,-.08,0);
+cube(220,.05,8,road,0,-.075,i*24);
+for(let n=-100;n<100;n+=11){
+cube(.14,.025,3.6,line,i*24,-.04,n);
+cube(3.6,.025,.14,line,n,-.04,i*24);
+}
+cube(8.4,.18,.35,curb,i*24,.0,-109);
+cube(8.4,.18,.35,curb,i*24,.0,109);
+}
+for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){
+if(Math.abs(gx)<=1&&Math.abs(gz)<=1)continue;
+let x=gx*24,z=gz*24;
+if(Math.random()<.13){makeTree(x+rand(-7,7),z+rand(-7,7));continue;}
+let w=rand(9,14),d=rand(9,14),h=rand(8,21);
+makeBuilding(x+rand(-2,2),z+rand(-2,2),w,d,h);
+}
+for(let i=0;i<22;i++){
+let x=rand(-100,100),z=rand(-100,100);
+if(Math.abs(x)<17&&Math.abs(z)<17)continue;
+let g=group();
+let b=cube(rand(2.5,4),.9,.8,mat(choose([0x777a72,0x77704e,0x5d6260])),x,.45,z,g);
+b.rotation.y=rand(0,Math.PI);
+addCollider(x,z,3.5,1.2,'barrier',g);
+if(i%3===0)cube(.7,.08,.82,mat(0xe4bd58),x,.95,z,g);
+}
+for(let i=0;i<18;i++){
+let x=rand(-98,98),z=rand(-98,98);
+if(Math.abs(x)<18&&Math.abs(z)<18)continue;
+lamp(x,z);
+}
+for(let i=0;i<110;i++){
+let x=rand(-104,104),z=rand(-104,104);
+if(Math.abs(x)<13&&Math.abs(z)<13)continue;
+let typ=Math.random();
+if(typ<.45){
+let r=cube(rand(.2,.8),rand(.15,.5),rand(.2,.8),mat(choose([0x656660,0x4d5352,0x7c7568])),x,rand(.08,.25),z);
+r.rotation.set(rand(-.3,.3),rand(0,6),rand(-.3,.3));
+}else if(typ<.7){
+let bin=mesh(new THREE.CylinderGeometry(.38,.42,.9,10),mat(0x34464a));
+bin.position.set(x,.45,z);
+}else{
+let tire=mesh(new THREE.TorusGeometry(.42,.16,8,16),mat(0x15191b));
+tire.rotation.x=Math.PI/2;
+tire.position.set(x,.18,z);
+}
+}
+}
+function makePerson(zombie=false,variant=0){
+let g=group(),skin=mat(zombie?choose([0x849078,0x9a8d78,0x657d68,0x8d8d75]):0xc49b7e),shirt=mat(zombie?choose([0x4c5142,0x59433e,0x3f5555,0x6b5549]):0x344e59),pants=mat(zombie?0x303a35:0x242b31),boots=mat(0x171b1d),blood=mat(0x552b29);
+let torso=cube(.66,.9,.34,shirt,0,1.35,0,g);
+torso.rotation.x=zombie?rand(-.16,.16):0;
+let neck=cube(.2,.2,.2,skin,0,1.88,0,g);
+let head=mesh(new THREE.SphereGeometry(.25,14,12),skin,g);
+head.position.set(0,2.08,-.015);
+let hair=mesh(new THREE.SphereGeometry(.255,12,8,0,Math.PI*2,0,Math.PI/2),mat(zombie?0x35332c:0x252729),g);
+hair.position.set(0,2.16,0);
+let eyesMat=mat(zombie?0xc83d32:0x29201a,.3,0,{emissive:zombie?0x310500:0x000000});
+for(let s of [-1,1]){
+let eye=mesh(new THREE.SphereGeometry(.035,8,6),eyesMat,g);
+eye.position.set(s*.09,2.1,-.22);
+let arm=cube(.2,.72,.22,shirt,s*.46,1.35,0,g);
+arm.name=s<0?'leftArm':'rightArm';
+let leg=cube(.25,.78,.28,pants,s*.19,.49,0,g);
+leg.name=s<0?'leftLeg':'rightLeg';
+cube(.28,.16,.42,boots,s*.19,.12,-.05,g);
+if(zombie&&Math.random()<.55){
+let stain=cube(.18,.25,.02,blood,s*.16,1.42,-.18,g);
+stain.rotation.z=rand(-.6,.6);
+}
+}
+if(zombie){
+let jaw=cube(.28,.12,.18,skin,0,1.91,-.16,g);
+jaw.rotation.x=-.2;
+}
+return g;
+}
+function makePlayer(){
+player=makePerson(false);
+player.position.set(0,0,0);
+scene.add(player);
+weaponGroup=group(player);
+let gunMetal=mat(0x20272b,.28,.78),grip=mat(0x25201d);
+cube(.16,.16,.72,gunMetal,.43,1.43,-.36,weaponGroup);
+cube(.13,.27,.18,grip,.43,1.25,-.19,weaponGroup);
+cube(.07,.08,.12,mat(0x080a0c),.43,1.52,-.72,weaponGroup);
+}
+function spawnZombie(){
+let type=Math.random()<.2?'runner':Math.random()<.18?'brute':'walker',z=makePerson(true);
+let angle=rand(0,Math.PI*2),dist=rand(28,76);
+z.position.set(clamp(player.position.x+Math.sin(angle)*dist,-103,103),0,clamp(player.position.z+Math.cos(angle)*dist,-103,103));
+let scale=type==='brute'?1.25:type==='runner'?.88:1;
+z.scale.setScalar(scale);
+z.userData={hp:type==='brute'?180:100,speed:type==='runner'?2.6:type==='brute'?.72:1.15,attack:rand(.1,1),phase:rand(0,6),type,hitFlash:0,limbs:z.children.filter(o=>o.name==='leftArm'||o.name==='rightArm'||o.name==='leftLeg'||o.name==='rightLeg')};
+scene.add(z);
+zombies.push(z);
+}
+function makeCar(x,z,color){
+let g=group(),body=mat(color,.45,.3),windowMat=mat(0x1c3039,.18,.55),rubber=mat(0x101416),chrome=mat(0x8d9695,.25,.8);
+cube(2.2,.68,4.2,body,0,.82,0,g);
+cube(1.72,.72,2.15,windowMat,0,1.48,-.15,g);
+cube(2.25,.12,1.1,body,0,1.12,1.48,g);
+cube(2.1,.12,.8,body,0,1.1,-1.55,g);
+for(let sx of [-1,1]){
+cube(.06,.35,1.8,chrome,sx*.88,1.48,-.15,g);
+for(let sz of [-1,1]){
+let wheel=mesh(new THREE.CylinderGeometry(.39,.39,.24,14),rubber,g);
+wheel.rotation.z=Math.PI/2;
+wheel.position.set(sx*1.08,.42,sz*1.35);
+let hub=mesh(new THREE.CylinderGeometry(.16,.16,.25,12),chrome,g);
+hub.rotation.z=Math.PI/2;
+hub.position.copy(wheel.position);
+}
+}
+for(let sx of [-1,1]){
+cube(.38,.18,.08,mat(0xb83c32,.3),sx*.67,.83,2.12,g);
+cube(.35,.16,.08,mat(0xd8d1a7,.3),sx*.67,.85,-2.12,g);
+}
+g.position.set(x,0,z);
+g.rotation.y=rand(0,Math.PI*2);
+g.userData={speed:0,fuel:100,health:100};
+scene.add(g);
+cars.push(g);
+addCollider(x,z,2.8,4.8,'car',g);
+return g;
+}
+function makeCars(){
+let colors=[0x6c3430,0x3c5058,0x77725f,0x333b40,0x6a6256,0x374b3d];
+for(let i=0;i<9;i++){
+let x=rand(-92,92),z=rand(-92,92);
+if(Math.abs(x)<18&&Math.abs(z)<18)x+=30;
+makeCar(x,z,choose(colors));
+}
+}
+function spawnLoot(){
+let x=rand(-90,90),z=rand(-90,90);
+if(Math.abs(x)<15&&Math.abs(z)<15)x+=28;
+let type=choose(['ammo','med','food','ammo','parts']),color={ammo:0xd5b34e,med:0x58c8a2,food:0xc47b40,parts:0x73a9cb}[type];
+let g=group();
+let boxObj=cube(.65,.45,.5,mat(color),x,.35,z,g);
+cube(.68,.08,.53,mat(0x303b3d),x,.59,z,g);
+let cross=cube(.12,.32,.03,mat(0xe9f5ed),x,.36,z-.27,g);
+if(type==='med')cube(.32,.1,.03,mat(0xe9f5ed),x,.36,z-.28,g);
+g.userData={type,spin:rand(0,6)};
+loot.push(g);
+scene.add(g);
+}
+function blocked(x,z,r=.52){
+for(let o of colliders){
+let dx=x-o.x,dz=z-o.z;
+if(Math.abs(dx)<o.w/2+r&&Math.abs(dz)<o.d/2+r)return o;
+}
+return null;
+}
+function moveWithSlide(obj,dx,dz,r=.48){
+let x=obj.position.x,z=obj.position.z;
+let nx=x+dx,nz=z+dz;
+if(!blocked(nx,nz,r)){
+obj.position.x=nx;obj.position.z=nz;return;
+}
+if(!blocked(nx,z,r))obj.position.x=nx;
+if(!blocked(obj.position.x,nz,r))obj.position.z=nz;
+}
+function toast(t){$('toast').textContent=t;toastTimer=2.2;}
+function updateHud(){
+$('healthFill').style.width=health+'%';
+$('staminaFill').style.width=stamina+'%';
+$('ammo').textContent=ammo;
+$('reserve').textContent=reserve;
+$('kills').textContent=kills;
+$('infection').textContent=Math.floor(infection)+'%';
+$('wave').textContent=wave;
+}
+function aimRay(){
+let ray=new THREE.Raycaster();
+ray.setFromCamera(new THREE.Vector2(0,0),camera);
+ray.far=100;
+return ray;
+}
+function muzzleFlash(){
+let p=new THREE.PointLight(0xffb45c,3,5);
+p.position.copy(player.position).add(new THREE.Vector3(.4,1.5,-.7).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));
+scene.add(p);
+setTimeout(()=>scene.remove(p),65);
+}
+function addTracer(start,end){
+let geo=new THREE.BufferGeometry().setFromPoints([start,end]);
+let line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffd38a,transparent:true,opacity:.95}));
+scene.add(line);
+tracers.push({line,geo,life:.09});
+}
+function burst(pos,color=0x9d2926,count=7){
+for(let i=0;i<count;i++){
+let p=mesh(new THREE.SphereGeometry(rand(.025,.065),5,5),mat(color),scene);
+p.position.copy(pos);
+p.userData={vel:new THREE.Vector3(rand(-2,2),rand(.5,3),rand(-2,2)),life:rand(.25,.55)};
+particles.push(p);
+}
+}
+function shoot(){
+if(!started||dead||fireCD>0||reloadTimer>0)return;
+if(ammo<=0){toast('EMPTY MAGAZINE — RELOAD');return;}
+ammo--;fireCD=.22;muzzleFlash();updateHud();
+let ray=aimRay(),origin=ray.ray.origin.clone(),dir=ray.ray.direction.clone(),hits=ray.intersectObjects(zombies,true),target=null;
+for(let h of hits){
+let q=h.object;
+while(q&&!q.userData.hp)q=q.parent;
+if(q){target=q;break;}
+}
+let end=origin.clone().addScaledVector(dir,70);
+if(target){
+let h=hits.find(v=>{
+let q=v.object;
+while(q&&!q.userData.hp)q=q.parent;
+return q===target;
+});
+end.copy(h.point);
+let damage=target.userData.type==='brute'?38:55;
+target.userData.hp-=damage;
+target.userData.hitFlash=.12;
+burst(h.point,0x852c27,5);
+target.position.addScaledVector(dir,.16);
+if(target.userData.hp<=0){
+let pos=target.position.clone();
+scene.remove(target);
+zombies=zombies.filter(z=>z!==target);
+kills++;
+if(Math.random()<.7)spawnLoot();
+if(zombies.length<Math.min(22,12+wave*2))spawnZombie();
+if(kills%8===0){
+wave++;
+toast('WAVE '+wave+' — MORE INFECTED INCOMING');
+for(let i=0;i<3;i++)spawnZombie();
+}
+updateHud();
+}
+}else{
+let worldHits=ray.intersectObjects(scene.children,true).filter(h=>h.object!==player&&h.object!==weaponGroup);
+if(worldHits.length)end.copy(worldHits[0].point);
+}
+addTracer(origin,end);
+}
+function reload(){
+if(reloadTimer>0||ammo>=15||reserve<=0)return;
+reloadTimer=1.25;
+toast('RELOADING 9MM...');
+}
+function use(){
+if(!started||dead)return;
+if(carMode&&vehicle){
+carMode=false;
+player.position.copy(vehicle.position).add(new THREE.Vector3(2.2,0,0));
+toast('EXITED VEHICLE');
+return;
+}
+let nearest=null,dist=1e9;
+for(let c of cars){let d=c.position.distanceTo(player.position);if(d<dist){dist=d;nearest=c;}}
+if(dist<4.5){
+vehicle=nearest;carMode=true;
+toast('VEHICLE READY — JOYSTICK TO DRIVE');
+return;
+}
+let l=loot.find(o=>o.position.distanceTo(player.position)<3.2);
+if(l){
+let t=l.userData.type;
+if(t==='ammo'){reserve+=18;toast('9MM AMMO +18');}
+if(t==='med'){health=Math.min(100,health+35);toast('MEDICAL SUPPLIES +35');}
+if(t==='food'){stamina=Math.min(100,stamina+35);toast('FOOD + STAMINA');}
+if(t==='parts'){vehicle&&(vehicle.userData.health=Math.min(100,vehicle.userData.health+25));toast('SCRAP PARTS COLLECTED');}
+scene.remove(l);loot=loot.filter(o=>o!==l);lootCount++;updateHud();return;
+}
+toast('NO VEHICLE OR SUPPLIES NEARBY');
+}
+function heal(){
+if(health>=100){toast('HEALTH IS FULL');return;}
+let med=loot.find(o=>o.userData.type==='med'&&o.position.distanceTo(player.position)<3);
+if(med){
+scene.remove(med);loot=loot.filter(o=>o!==med);
+health=Math.min(100,health+45);updateHud();toast('USED MEDKIT');
+}else toast('FIND A MEDICAL SUPPLY CRATE');
+}
+function toggleCrouch(){
+crouched=!crouched;
+player.scale.y=crouched?.78:1;
+toast(crouched?'CROUCHING':'STANDING');
 }
 function drawMap(){
- mctx.fillStyle='#17231c';mctx.fillRect(0,0,224,168);
- let sx=224/(MAPW*TILE),sy=168/(MAPH*TILE);
- for(let b of world.buildings){mctx.fillStyle=b.type==='SAFEHOUSE'?'#b9c68a':'#77766a';mctx.fillRect(b.x*sx,b.y*sy,b.w*sx,b.h*sy)}
- for(let c of world.cars){mctx.fillStyle='#83989a';mctx.fillRect(c.x*sx,c.y*sy,4,3)}
- for(let z of world.zombies){if(!z.dead&&Math.hypot(z.x-player.x,z.y-player.y)<700){mctx.fillStyle='#b94a3c';mctx.fillRect(z.x*sx,z.y*sy,3,3)}}
- mctx.fillStyle='#e4e8c5';mctx.beginPath();mctx.arc(player.x*sx,player.y*sy,4,0,Math.PI*2);mctx.fill();
+let c=$('mapCanvas'),ctx=c.getContext('2d');
+ctx.clearRect(0,0,180,180);
+ctx.fillStyle='#111e25';ctx.fillRect(0,0,180,180);
+ctx.strokeStyle='#6d7e80';ctx.lineWidth=8;
+for(let n=0;n<9;n++){
+let p=15+n*19;
+ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,180);ctx.stroke();
+ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(180,p);ctx.stroke();
 }
-function draw(){
- camera.x=clamp(player.x-W/2,0,MAPW*TILE-W);camera.y=clamp(player.y-H/2,0,MAPH*TILE-H);
- ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));
- drawGround();
- for(let b of world.buildings)drawBuilding(b);
- if(player.inside)interiorDraw(player.inside);
- for(let l of world.loot)drawLoot(l);
- for(let c of world.cars)drawCar(c);
- for(let z of world.zombies)if(!z.dead)drawZombie(z);
- if(player.inCar)drawCar(player.inCar);else drawHuman(player);
- for(let s of shots)rect(s.x-camera.x-2,s.y-camera.y-2,4,4,'#ffd88a');
- for(let p of particles)rect(p.x-camera.x-5,p.y-camera.y-5,10,10,'#ffd36a');
- let night=(Math.sin(elapsed*.035-Math.PI/2)+1)/2;
- if(night>.12){ctx.fillStyle=`rgba(5,10,18,${night*.52})`;ctx.fillRect(0,0,W,H)}
- if(Math.sin(elapsed*.07)>.58){ctx.strokeStyle='rgba(180,198,202,.25)';for(let r of weather){ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-4,r.y+10);ctx.stroke()}}
- let g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'#00000000');g.addColorStop(1,'#00000077');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.restore();drawMap();
+for(let o of colliders){
+ctx.fillStyle='#77766b';
+let x=90+(o.x-player.position.x)*.72,z=90+(o.z-player.position.z)*.72;
+ctx.fillRect(x-o.w*.36,z-o.d*.36,o.w*.72,o.d*.72);
 }
-function move(dx,dy,dt){
- if(!dx&&!dy)return;
- let mag=Math.hypot(dx,dy);dx/=mag;dy/=mag;
- player.face=Math.atan2(dy,dx);
- let speed=player.inCar?250:(touch.sprint||keys.shift?240:player.speed);
- let nx=player.x+dx*speed*dt,ny=player.y+dy*speed*dt;
- if(player.inside){
-  let b=player.inside;
-  if(nx>b.x+10&&nx<b.x+b.w-10)player.x=nx;
-  if(ny>b.y+10&&ny<b.y+b.h-10)player.y=ny;
- }else{
-  if(!blocked(nx,player.y,10))player.x=nx;
-  if(!blocked(player.x,ny,10))player.y=ny;
- }
- if(player.inCar){player.inCar.fuel-=dt*1.5;if(player.inCar.fuel<=0){player.inCar=null;toast('ENGINE STALLED')}}
+for(let z of zombies){
+let x=90+(z.position.x-player.position.x)*.72,y=90+(z.position.z-player.position.z)*.72;
+ctx.fillStyle='#e94e49';ctx.fillRect(x-2,y-2,4,4);
 }
-function fire(){
- audio();if(player.ammo<=0){toast('OUT OF AMMO');return}
- player.ammo--;soundRadius=900;shake=7;sfx('gun');
- let dx=Math.cos(player.face),dy=Math.sin(player.face),best=null,bestD=360;
- for(let z of world.zombies){if(z.dead)continue;let vx=z.x-player.x,vy=z.y-player.y,d=Math.hypot(vx,vy),dot=(vx*dx+vy*dy)/(d||1);if(d<bestD&&dot>.91){best=z;bestD=d}}
- if(best){best.hp-=player.weapon==='SHOTGUN'?65:player.weapon==='RIFLE'?55:35;if(best.hp<=0){best.dead=true;player.kills++;toast('INFECTED ELIMINATED')}else toast('HIT — KEEP MOVING')}
- else toast('SHOT FIRED — THEY HEARD YOU');
- shots.push({x:player.x+dx*22,y:player.y+dy*22,t:.18});
-}
-function melee(){sfx('melee');let z=world.zombies.find(z=>!z.dead&&Math.hypot(z.x-player.x,z.y-player.y)<48);if(z){z.hp-=28;if(z.hp<=0){z.dead=true;player.kills++;toast('ZOMBIE DROPPED')}else toast('YOU HIT IT')}else toast('NOTHING IN RANGE')}
-function reload(){sfx('reload');let n=Math.min(12-player.ammo,player.reserve);player.ammo+=n;player.reserve-=n;toast(n?'RELOADED':'NO SPARE AMMO')}
-function enterBuilding(b){
- if(player.inside){let old=player.inside;player.inside=null;player.x=old.door.x;player.y=old.door.y+24;toast('EXITED BUILDING');return}
- player.inside=b;player.x=b.x+b.w/2;player.y=b.y+b.h-35;toast('ENTERED '+b.type);
-}
-function interact(){
- sfx('door');
- if(player.inside){enterBuilding(player.inside);return}
- let b=world.buildings.find(b=>Math.hypot(b.door.x-player.x,b.door.y-player.y)<75);
- if(b){enterBuilding(b);return}
- if(player.inCar){player.x=player.inCar.x+player.inCar.w+15;player.y=player.inCar.y+player.inCar.h/2;player.inCar=null;toast('EXITED VEHICLE');return}
- let c=world.cars.find(c=>!c.wreck&&Math.hypot(c.x+c.w/2-player.x,c.y+c.h/2-player.y)<75);
- if(c){if(c.fuel<1){toast('CAR HAS NO FUEL');return}player.inCar=c;sfx('engine');toast('VEHICLE STARTED');return}
- toast('NO DOOR OR VEHICLE NEARBY');
-}
-function loot(){
- if(player.inside){
-  if(!player.inside.searched){player.inside.searched=true;let types=['AMMO','FOOD','MED','SHOTGUN','RIFLE','SCRAP'];let type=pick(types);world.loot.push({x:player.x+20,y:player.y,type});toast('ROOM SEARCHED — FOUND '+type);sfx('pickup')}
-  else toast('ROOM ALREADY SEARCHED');
-  return;
- }
- let i=world.loot.findIndex(l=>Math.hypot(l.x-player.x,l.y-player.y)<58);
- if(i<0){toast('NO SUPPLIES NEARBY');return}
- let l=world.loot.splice(i,1)[0];sfx('pickup');
- switch(l.type){case'AMMO':player.reserve+=18;break;case'FOOD':player.food++;break;case'MED':player.med++;break;case'FUEL':if(player.inCar)player.inCar.fuel=Math.min(100,player.inCar.fuel+35);else toast('FUEL FOUND — ENTER A CAR');break;case'SHOTGUN':case'RIFLE':player.weapon=l.type;player.ammo=12;player.reserve+=24;break;case'SCRAP':player.reserve+=4;break}
- toast('COLLECTED '+l.type);
-}
-function heal(){if(player.med&&player.hp<100){player.med--;player.hp=Math.min(100,player.hp+45);sfx('pickup');toast('WOUNDS TREATED')}else toast('CANNOT HEAL')}
-function eat(){if(player.food){player.food--;player.hunger=Math.min(100,player.hunger+35);sfx('pickup');toast('YOU ATE')}else toast('NO FOOD')}
-function inventory(){
- let p=player;
- document.getElementById('inventoryContents').innerHTML=`
- <div class="invrow"><b>Weapon</b><span>${p.weapon}</span></div>
- <div class="invrow"><b>Magazine</b><span>${p.ammo}</span></div>
- <div class="invrow"><b>Spare ammo</b><span>${p.reserve}</span></div>
- <div class="invrow"><b>Food</b><span>${p.food}</span></div>
- <div class="invrow"><b>Medical kits</b><span>${p.med}</span></div>
- <div class="invrow"><b>Health</b><span>${Math.ceil(p.hp)}%</span></div>
- <div class="invrow"><b>Hunger</b><span>${Math.ceil(p.hunger)}%</span></div>
- <div class="invrow"><b>Days survived</b><span>${p.days}</span></div>
- <div class="invrow"><b>Infected eliminated</b><span>${p.kills}</span></div>`;
- document.getElementById('inventoryPanel').style.display='block';
-}
-document.getElementById('closeInv').onclick=()=>document.getElementById('inventoryPanel').style.display='none';
-function endGame(){
- running=false;dead=true;
- let best=Number(localStorage.getItem('deadcityBest')||0);
- if(player.kills>best)localStorage.setItem('deadcityBest',player.kills);
- document.getElementById('overlay').style.display='flex';
- document.querySelector('.panel').innerHTML=`<h1>YOU DIDN'T MAKE IT</h1><h2>DAY ${player.days}</h2><p>Infected eliminated: ${player.kills}<br>Best run: ${Math.max(best,player.kills)}</p><button onclick="location.reload()">TRY AGAIN</button>`;
+ctx.fillStyle='#8eeaff';ctx.beginPath();ctx.arc(90,90,4,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle='#8eeaff';ctx.beginPath();ctx.moveTo(90,90);ctx.lineTo(90+Math.sin(yaw)*10,90-Math.cos(yaw)*10);ctx.stroke();
 }
 function update(dt){
- elapsed+=dt;dayTimer+=dt;shake=Math.max(0,shake-dt*24);
- for(let r of weather){r.y+=r.v*dt;r.x-=100*dt;if(r.y>H+10){r.y=-10;r.x=rand(0,W)}}
- let dx=(keys.right||touch.right?1:0)-(keys.left||touch.left?1:0);
- let dy=(keys.down||touch.down?1:0)-(keys.up||touch.up?1:0);
- move(dx,dy,dt);
- for(let z of world.zombies){
-  if(z.dead)continue;z.anim+=dt*5;z.attack=Math.max(0,z.attack-dt);
-  let d=Math.hypot(player.x-z.x,player.y-z.y);
-  if(d<550){
-   let vx=(player.x-z.x)/(d||1),vy=(player.y-z.y)/(d||1);
-   if(d<30&&!player.inCar){if(z.attack<=0){player.hp-=z.type==='brute'?17:9;z.attack=1.05;toast('YOU ARE BEING ATTACKED!');sfx('hit')}}
-   else if(!player.inside){let speed=z.speed*(d<soundRadius?1.8:1);let nx=z.x+vx*speed*dt,ny=z.y+vy*speed*dt;if(!blocked(nx,z.y,8))z.x=nx;if(!blocked(z.x,ny,8))z.y=ny}
-  }
- }
- soundRadius=Math.max(0,soundRadius-dt*180);
- shots=shots.filter(s=>(s.t-=dt)>0);
- if(dayTimer>100){dayTimer=0;player.days++;player.hunger=Math.max(0,player.hunger-8);toast('DAY '+player.days+' — STAY ALERT')}
- if(player.hunger<=0)player.hp-=dt*1.2;
- if(player.hp<=0){endGame();return}
- if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)document.getElementById('message').style.opacity=0}
- document.getElementById('health').textContent='♥ '+Math.ceil(player.hp)+' · HUNGER '+Math.ceil(player.hunger);
- document.getElementById('ammo').textContent=player.weapon+' '+player.ammo+'/'+player.reserve;
- document.getElementById('day').textContent='DAY '+player.days;
- document.getElementById('kills').textContent='KILLS '+player.kills;
- document.getElementById('inventory').textContent='FOOD '+player.food+' · MED '+player.med;
- document.getElementById('location').textContent=player.inside?player.inside.type:'CITY STREETS';
+if(!started||dead)return;
+fireCD=Math.max(0,fireCD-dt);
+invuln=Math.max(0,invuln-dt);
+if(reloadTimer>0){
+reloadTimer-=dt;
+if(reloadTimer<=0){
+let n=Math.min(15-ammo,reserve);
+ammo+=n;reserve-=n;
+toast('MAGAZINE LOADED');updateHud();
 }
-function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
-function start(){audio();document.getElementById('overlay').style.display='none';running=true;last=performance.now();requestAnimationFrame(loop)}
-document.getElementById('start').onclick=start;
-const keyMap={w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right'};
-addEventListener('keydown',e=>{
- if(e.key==='Shift')keys.shift=true;
- if(keyMap[e.key]){keys[keyMap[e.key]]=true;e.preventDefault();audio()}
- if(e.repeat)return;
- switch(e.key.toLowerCase()){
- case' ':fire();break;case'e':interact();break;case'g':loot();break;case'r':reload();break;case'h':heal();break;case'i':inventory();break;case'f':fire();break;case'b':eat();break;
- }
+}
+dayTime+=dt*.035;
+if(dayTime>=24){dayTime-=24;day++;$('day').textContent=String(day).padStart(2,'0');}
+let hr=Math.floor(dayTime),mins=Math.floor(dayTime%1*60);
+$('time').textContent=String(hr%12||12).padStart(2,'0')+':'+String(mins).padStart(2,'0')+(hr>=12?' PM':' AM');
+let night=dayTime<6.5||dayTime>19;
+scene.fog.color.setHex(night?0x111d2a:0x87999a);
+scene.background.setHex(night?0x111d2a:0x87999a);
+scene.children.forEach(o=>{if(o.isDirectionalLight)o.intensity=night?.28:2.15;});
+for(let w of world)if(w.light)w.light.intensity=night?1.8:0;
+let forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));
+let moving=Math.abs(move.x)+Math.abs(move.y)>.08;
+let sprint=(keys.ShiftLeft||sprintHeld)&&stamina>1&&!crouched;
+let speed=crouched?2.1:sprint?7.2:4.25;
+if(sprint&&moving)stamina=Math.max(0,stamina-25*dt);else stamina=Math.min(100,stamina+12*dt);
+let dx=(forward.x*(-move.y)+right.x*move.x)*speed*dt,dz=(forward.z*(-move.y)+right.z*move.x)*speed*dt;
+if(carMode&&vehicle){
+vehicle.userData.speed=clamp(vehicle.userData.speed+(Math.abs(move.x)+Math.abs(move.y))*.03,-.4,.9);
+let steer=move.x*dt*1.4;
+vehicle.rotation.y=yaw+steer;
+let vdir=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
+let vdx=vdir.x*(-move.y)*8*dt,vdz=vdir.z*(-move.y)*8*dt;
+let next=vehicle.position.clone().add(new THREE.Vector3(vdx,0,vdz));
+if(!blocked(next.x,next.z,1.25)){vehicle.position.copy(next);player.position.copy(next);}
+else toast('VEHICLE BLOCKED');
+}else{
+moveWithSlide(player,dx,dz);
+player.rotation.y=yaw;
+}
+let target=player.position.clone().add(new THREE.Vector3(0,crouched?1.25:1.55,0));
+let shoulder=new THREE.Vector3(.85,2.05,6.3);
+shoulder.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+let desired=target.clone().add(shoulder);
+let camRay=new THREE.Raycaster(target,desired.clone().sub(target).normalize(),0,7);
+let wallHits=camRay.intersectObjects(scene.children,true).filter(h=>h.object!==player);
+if(wallHits.length&&wallHits[0].distance<5.7)desired.copy(target).addScaledVector(shoulder.clone().normalize(),Math.max(1.4,wallHits[0].distance-.35));
+camera.position.lerp(desired,1-Math.pow(.0005,dt));
+camera.lookAt(target.clone().add(new THREE.Vector3(Math.sin(yaw)*1.2,pitch*2.2,-Math.cos(yaw)*1.2)));
+for(let z of zombies){
+let diff=player.position.clone().sub(z.position);diff.y=0;
+let d=diff.length();
+if(d<38&&d>1.05){
+diff.normalize();
+let sp=z.userData.speed*(night?1.18:1);
+moveWithSlide(z,diff.x*sp*dt,diff.z*sp*dt,.38);
+z.rotation.y=Math.atan2(diff.x,diff.z);
+let swing=Math.sin(performance.now()*.009+z.userData.phase);
+for(let limb of z.userData.limbs){
+if(limb.name.includes('Arm'))limb.rotation.x=swing*.45+(limb.name==='leftArm'?.5:-.5);
+else limb.rotation.x=-swing*.35;
+}
+}
+if(d<1.55&&!carMode&&z.userData.attack<=0&&invuln<=0){
+health=Math.max(0,health-(z.userData.type==='brute'?16:8));
+infection=Math.min(100,infection+1.5);
+invuln=.8;z.userData.attack=1.1;damageFlash=.28;updateHud();
+}
+z.userData.attack=Math.max(0,z.userData.attack-dt);
+z.position.y=Math.sin(performance.now()*.004+z.userData.phase)*.025;
+}
+for(let l of loot){
+l.rotation.y+=dt*.8;
+l.position.y=.35+Math.sin(performance.now()*.002+l.userData.spin)*.1;
+}
+for(let p of particles){
+p.userData.life-=dt;
+p.position.addScaledVector(p.userData.vel,dt);
+p.userData.vel.y-=5*dt;
+if(p.userData.life<=0){scene.remove(p);particles=particles.filter(q=>q!==p);}
+}
+for(let t of tracers){
+t.life-=dt;
+if(t.life<=0){scene.remove(t.line);t.geo.dispose();tracers=tracers.filter(q=>q!==t);}
+}
+if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').textContent='';}
+if(damageFlash>0){damageFlash-=dt;$('damage').style.opacity=String(Math.max(0,damageFlash/.28));}
+drawMap();
+if(health<=0){
+dead=true;$('dead').style.display='flex';
+$('deathStats').textContent='Infected eliminated: '+kills+' · Days survived: '+day+' · Supplies found: '+lootCount;
+}
+}
+function resize(){
+if(!camera)return;
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+}
+function init(){
+scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87999a);
+scene.fog=new THREE.Fog(0x87999a,35,145);
+camera=new THREE.PerspectiveCamera(67,innerWidth/innerHeight,.1,260);
+renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.08;
+$('game').appendChild(renderer.domElement);
+clock=new THREE.Clock();
+scene.add(new THREE.HemisphereLight(0xc8e4f3,0x34352b,1.8));
+let sun=new THREE.DirectionalLight(0xffe0bd,2.15);
+sun.position.set(-35,55,25);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-80;sun.shadow.camera.right=80;
+sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;
+scene.add(sun);
+makeStreet();makePlayer();makeCars();
+for(let i=0;i<15;i++)spawnZombie();
+for(let i=0;i<15;i++)spawnLoot();
+window.addEventListener('resize',resize);
+}
+function loop(){
+requestAnimationFrame(loop);
+let dt=Math.min(clock.getDelta(),.04);
+update(dt);
+renderer.render(scene,camera);
+}
+let stick=$('moveStick'),nub=$('nub'),stickId=null,center=null;
+stick.addEventListener('pointerdown',e=>{
+stickId=e.pointerId;stick.setPointerCapture(e.pointerId);
+let r=stick.getBoundingClientRect();
+center={x:r.left+r.width/2,y:r.top+r.height/2};
+joy(e);
 });
-addEventListener('keyup',e=>{if(e.key==='Shift')keys.shift=false;if(keyMap[e.key])keys[keyMap[e.key]]=false});
-function releaseAll(){heldPointers.clear();for(let k of ['up','down','left','right','sprint'])touch[k]=false;document.querySelectorAll('button.pressed').forEach(b=>b.classList.remove('pressed'))}
-document.querySelectorAll('[data-key]').forEach(b=>{
- let k=b.dataset.key;
- b.addEventListener('pointerdown',e=>{e.preventDefault();audio();heldPointers.set(e.pointerId,k);touch[k]=true;b.classList.add('pressed')});
- const off=e=>{heldPointers.delete(e.pointerId);touch[k]=[...heldPointers.values()].includes(k);if(!touch[k])b.classList.remove('pressed')};
- b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);
+function joy(e){
+if(e.pointerId!==stickId||!center)return;
+let dx=e.clientX-center.x,dy=e.clientY-center.y,len=Math.hypot(dx,dy),max=44;
+if(len>max){dx=dx/len*max;dy=dy/len*max;}
+nub.style.left=(40+dx)+'px';nub.style.top=(40+dy)+'px';
+move.x=dx/max;move.y=dy/max;
+}
+function stopStick(e){
+if(e.pointerId===stickId){
+stickId=null;center=null;move={x:0,y:0};
+nub.style.left='40px';nub.style.top='40px';
+}
+}
+stick.addEventListener('pointermove',joy);
+stick.addEventListener('pointerup',stopStick);
+stick.addEventListener('pointercancel',stopStick);
+let lookId=null,lastX=0,lastY=0;
+$('lookZone').addEventListener('pointerdown',e=>{
+lookId=e.pointerId;
+$('lookZone').setPointerCapture(e.pointerId);
+lastX=e.clientX;lastY=e.clientY;
 });
-addEventListener('pointerup',e=>{let k=heldPointers.get(e.pointerId);if(k){heldPointers.delete(e.pointerId);touch[k]=[...heldPointers.values()].includes(k)}});
-addEventListener('blur',releaseAll);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
-document.querySelectorAll('[data-action]').forEach(b=>{
- const off=()=>{if(b.dataset.action==='sprint')touch.sprint=false;b.classList.remove('pressed')};
- b.addEventListener('pointerdown',e=>{
-  e.preventDefault();audio();b.classList.add('pressed');
-  try{b.setPointerCapture(e.pointerId)}catch(_){}
-  switch(b.dataset.action){
-   case'fire':fire();break;case'melee':melee();break;case'reload':reload();break;
-   case'interact':interact();break;case'loot':loot();break;case'heal':heal();break;
-   case'eat':eat();break;case'sprint':touch.sprint=true;break;
-   case'bag':inventory();break;
-   case'sound':soundOn=!soundOn;toast(soundOn?'SOUND ON':'SOUND OFF');break;
-  }
- });
- b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
+$('lookZone').addEventListener('pointermove',e=>{
+if(e.pointerId!==lookId)return;
+let dx=e.clientX-lastX,dy=e.clientY-lastY;
+lastX=e.clientX;lastY=e.clientY;
+yaw-=dx*.0065;pitch=clamp(pitch-dy*.0045,-.55,.38);
 });
-draw();
+function stopLook(e){if(e.pointerId===lookId)lookId=null;}
+$('lookZone').addEventListener('pointerup',stopLook);
+$('lookZone').addEventListener('pointercancel',stopLook);
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot();});
+$('reload').addEventListener('pointerdown',e=>{e.preventDefault();reload();});
+$('use').addEventListener('pointerdown',e=>{e.preventDefault();use();});
+$('crouch').addEventListener('pointerdown',e=>{e.preventDefault();toggleCrouch();});
+$('sprint').addEventListener('pointerdown',()=>sprintHeld=true);
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('sprint').addEventListener(ev,()=>sprintHeld=false));
+window.addEventListener('keydown',e=>{
+keys[e.code]=true;
+if(e.code==='KeyR')reload();
+if(e.code==='KeyE')use();
+if(e.code==='KeyC')toggleCrouch();
+if(e.code==='KeyI'){
+$('inventory').style.display='block';
+$('inventoryText').textContent='9MM reserve: '+reserve+' · Medical supplies: scavenge green crates · Kills: '+kills+' · Days survived: '+day;
+}
+});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+function rendererMouse(){
+renderer.domElement.addEventListener('click',()=>{if(started&&!dead)shoot();});
+window.addEventListener('mousemove',e=>{
+if(document.pointerLockElement===renderer.domElement){
+yaw-=e.movementX*.0025;
+pitch=clamp(pitch-e.movementY*.002,-.55,.38);
+}
+});
+renderer.domElement.addEventListener('dblclick',()=>renderer.domElement.requestPointerLock?.());
+}
+rendererMouse();
+$('eat').onclick=heal;
+$('closeBag').onclick=()=>$('inventory').style.display='none';
+$('startBtn').onclick=()=>{
+$('start').style.display='none';
+started=true;clock.start();toast('YOU ARE NOT ALONE');
+};
+$('again').onclick=()=>location.reload();
+init();loop();
 })();
 </script>
 </body>
